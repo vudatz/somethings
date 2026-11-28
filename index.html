@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UHL Student App - Tải ứng dụng Sinh viên Đại học Hạ Long</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 56px 20px 72px;
+      text-align: center;
+      border-bottom-left-radius: 36px;
+      border-bottom-right-radius: 36px;
+      box-shadow: 0 12px 32px rgba(30, 58, 138, 0.22);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 580px;
+      margin: 0 auto 28px;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .download-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 15px 30px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-download:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.24);
+    }
+
+    .btn-download svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .meta-info {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .meta-info span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 0 20px 60px;
+      margin-top: -32px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .feature-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 10px;
+      background: rgba(37, 99, 235, 0.1);
+    }
+
+    .feature-item h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feature-item p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Changelog */
+    .changelog-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary-light);
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #334155;
+      white-space: pre-line;
+    }
+
+    /* Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .step p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 16px 20px 36px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--primary-light);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    .heart {
+      color: #ef4444;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="container">
+      <div class="badge">
+        <span>🎓</span>
+        <span id="version-badge">Đang tải phiên bản mới nhất...</span>
+      </div>
+      <h1>UHL Student App</h1>
+      <p>
+        Ứng dụng tra cứu Lịch học, Lịch thi, Bảng điểm và Đóng học phí VietQR nhanh chóng dành cho sinh viên Đại học Hạ Long.
+      </p>
+
+      <div class="download-box">
+        <a id="download-btn" href="https://github.com/vudatz/CaptivePortalHotspot/releases/latest" class="btn-download">
+          <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+          <span id="download-text">Tải xuống APK (Android)</span>
+        </a>
+        <div class="meta-info">
+          <span id="meta-size">📦 Dung lượng: -- MB</span>
+          <span id="meta-downloads">⬇️ Lượt tải: --</span>
+          <span id="meta-date">🗓️ Cập nhật: --</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main container">
+    <!-- Tính năng nổi bật -->
+    <section class="card">
+      <h2 class="section-title">✨ Tính năng nổi bật</h2>
+      <div class="features-grid">
+        <div class="feature-item">
+          <div class="feature-icon">📅</div>
+          <h3>Thời khóa biểu thông minh</h3>
+          <p>Tự động lấy kỳ mới nhất, sắp xếp chuẩn theo Thứ & Tiết, liệt kê lịch học bù và tùy chọn ẩn môn đã kết thúc.</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">💳</div>
+          <h3>Đóng học phí VietQR</h3>
+          <p>Nhắc nhở công nợ tự động và tạo ngay mã QR chuyển khoản ngân hàng nhanh chóng không cần thao tác rườm rà.</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">📊</div>
+          <h3>Điểm thi & Rèn luyện</h3>
+          <p>Tra cứu điểm thành phần, điểm thi, điểm hệ 4, điểm chữ trực quan cùng tổng kết số môn và số tín chỉ.</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🚀</div>
+          <h3>Cập nhật OTA tự động</h3>
+          <p>Thông báo ngay khi có phiên bản mới, cho phép tải và cài đè trực tiếp ngay trong ứng dụng.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nhật ký cập nhật -->
+    <section class="card">
+      <h2 class="section-title">📝 Có gì mới ở bản <span id="changelog-ver">mới nhất</span>?</h2>
+      <div id="changelog-content" class="changelog-box">
+        Đang tải ghi chú phát hành từ GitHub...
+      </div>
+    </section>
+
+    <!-- Hướng dẫn cài đặt -->
+    <section class="card">
+      <h2 class="section-title">📲 Hướng dẫn cài đặt trên Android</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h4>Tải file APK</h4>
+            <p>Nhấn nút <strong>Tải xuống APK</strong> ở phía trên để tải file cài đặt trực tiếp về điện thoại.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h4>Cấp quyền cài đặt</h4>
+            <p>Mở file <code>.apk</code> vừa tải, chọn <strong>Cho phép từ nguồn này</strong> nếu hệ thống hỏi.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h4>Đăng nhập & Sử dụng</h4>
+            <p>Đăng nhập bằng mã sinh viên và mật khẩu cổng thông tin <code>sv.uhl.edu.vn</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      UHL Student App by <a href="https://facebook.com/vudatz" target="_blank">vudatz</a> <span class="heart">❤️</span>
+      &nbsp;•&nbsp;
+      <a href="https://github.com/vudatz/CaptivePortalHotspot/releases" target="_blank">Tất cả phiên bản</a>
+    </p>
+  </footer>
+
+  <script>
+    const REPO = 'vudatz/CaptivePortalHotspot';
+
+    async function loadLatestRelease() {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
+        if (!res.ok) throw new Error('API error');
+        const data = await res.json();
+
+        const tag = data.tag_name || 'v1.3.3';
+        const apkAsset = (data.assets || []).find(a => a.name.toLowerCase().endsWith('.apk'));
+
+        document.getElementById('version-badge').textContent = `Phiên bản mới nhất: ${tag}`;
+        document.getElementById('changelog-ver').textContent = tag;
+        document.getElementById('changelog-content').textContent =
+          (data.body || 'Cải thiện hiệu năng và sửa lỗi.').trim();
+
+        if (apkAsset) {
+          const btn = document.getElementById('download-btn');
+          btn.href = apkAsset.browser_download_url;
+          document.getElementById('download-text').textContent = `Tải xuống ${tag} (.APK)`;
+
+          const sizeMB = (apkAsset.size / (1024 * 1024)).toFixed(1);
+          document.getElementById('meta-size').textContent = `📦 Dung lượng: ${sizeMB} MB`;
+          document.getElementById('meta-downloads').textContent = `⬇️ Lượt tải: ${apkAsset.download_count}`;
+        }
+
+        if (data.published_at) {
+          const date = new Date(data.published_at).toLocaleDateString('vi-VN');
+          document.getElementById('meta-date').textContent = `🗓️ Cập nhật: ${date}`;
+        }
+      } catch (err) {
+        document.getElementById('version-badge').textContent = 'Phiên bản chính thức cho Android';
+        document.getElementById('changelog-content').textContent =
+          'Nhấn nút Tải xuống ở trên để lấy bản APK mới nhất từ GitHub Releases.';
+      }
+    }
+
+    loadLatestRelease();
+  </script>
+</body>
+</html>
