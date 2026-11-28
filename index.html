@@ -87,6 +87,9 @@
       gap: 10px;
       background: #ffffff;
       color: var(--primary);
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
       text-decoration: none;
       font-weight: 700;
       font-size: 16px;
@@ -268,10 +271,10 @@
       </p>
 
       <div class="download-box">
-        <a id="download-btn" href="https://github.com/vudatz/CaptivePortalHotspot/releases/latest" class="btn-download">
+        <button id="download-btn" type="button" class="btn-download" onclick="startDownload()">
           <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
           <span id="download-text">Tải xuống APK (Android)</span>
-        </a>
+        </button>
         <div class="meta-info">
           <span id="meta-size">📦 Dung lượng: -- MB</span>
           <span id="meta-downloads">⬇️ Lượt tải: --</span>
@@ -313,7 +316,7 @@
     <section class="card">
       <h2 class="section-title">📝 Có gì mới ở bản <span id="changelog-ver">mới nhất</span>?</h2>
       <div id="changelog-content" class="changelog-box">
-        Đang tải ghi chú phát hành từ GitHub...
+        Đang tải thông tin phiên bản...
       </div>
     </section>
 
@@ -349,13 +352,16 @@
   <footer>
     <p>
       UHL Student App by <a href="https://facebook.com/vudatz" target="_blank">vudatz</a> <span class="heart">❤️</span>
-      &nbsp;•&nbsp;
-      <a href="https://github.com/vudatz/CaptivePortalHotspot/releases" target="_blank">Tất cả phiên bản</a>
     </p>
   </footer>
 
   <script>
     const REPO = 'vudatz/CaptivePortalHotspot';
+    let latestApkUrl = `https://github.com/${REPO}/releases/latest`;
+
+    function startDownload() {
+      window.location.href = latestApkUrl;
+    }
 
     async function loadLatestRelease() {
       try {
@@ -363,7 +369,7 @@
         if (!res.ok) throw new Error('API error');
         const data = await res.json();
 
-        const tag = data.tag_name || 'v1.3.3';
+        const tag = data.tag_name || 'v1.3.4';
         const apkAsset = (data.assets || []).find(a => a.name.toLowerCase().endsWith('.apk'));
 
         document.getElementById('version-badge').textContent = `Phiên bản mới nhất: ${tag}`;
@@ -372,8 +378,7 @@
           (data.body || 'Cải thiện hiệu năng và sửa lỗi.').trim();
 
         if (apkAsset) {
-          const btn = document.getElementById('download-btn');
-          btn.href = apkAsset.browser_download_url;
+          latestApkUrl = apkAsset.browser_download_url;
           document.getElementById('download-text').textContent = `Tải xuống ${tag} (.APK)`;
 
           const sizeMB = (apkAsset.size / (1024 * 1024)).toFixed(1);
@@ -388,7 +393,7 @@
       } catch (err) {
         document.getElementById('version-badge').textContent = 'Phiên bản chính thức cho Android';
         document.getElementById('changelog-content').textContent =
-          'Nhấn nút Tải xuống ở trên để lấy bản APK mới nhất từ GitHub Releases.';
+          'Nhấn nút Tải xuống ở trên để lấy bản APK mới nhất.';
       }
     }
 
