@@ -74,7 +74,7 @@
                         <div class="input-group input-bg bg-slate-50 p-4"><input type="text" id="account" value="10323888" class="w-full bg-transparent outline-none font-bold"></div>
                     </div>
                     <div>
-                        <label id="lbl-amt" class="text-[10px] font-bold text-slate-400 uppercase ml-2 mb-1 block">Số tiền (Tối thiểu 2.000đ)</label>
+                        <label id="lbl-amt" class="text-[10px] font-bold text-slate-400 uppercase ml-2 mb-1 block">Số tiền</label>
                         <div class="input-group input-bg bg-slate-50 p-4"><input type="text" id="amount" placeholder="0" oninput="formatCurrency(this)" class="w-full bg-transparent outline-none font-extrabold text-blue-500 text-lg"></div>
                     </div>
                     <div>
@@ -130,7 +130,7 @@
     <footer class="mt-10 pb-6 text-slate-400 text-xs font-bold tracking-widest lowercase">@vudatz 2026</footer>
 
     <script>
-        const banks = [
+        let banks = [
             {n: "VietinBank", c: "ICB"}, {n: "Vietcombank", c: "VCB"}, {n: "MBBank", c: "MB"},
             {n: "ACB", c: "ACB"}, {n: "VPBank", c: "VPB"}, {n: "TPBank", c: "TPB"},
             {n: "BIDV", c: "BIDV"}, {n: "Sacombank", c: "STB"}, {n: "Agribank", c: "VBA"},
@@ -138,12 +138,37 @@
         ];
 
         const dict = {
-            vi: { sub: "Hệ thống tạo mã QR thanh toán", bank: "Ngân hàng", acc: "Số tài khoản", amt: "Số tiền (Tối thiểu 2.000đ)", btn: "Tạo mã ngay", resBank: "Ngân hàng", resAcc: "Số tài khoản", resAmt: "Số tiền", resNote: "Nội dung", err: "Tối thiểu 2.000đ", langBtn: "1. 🇻🇳 Tiếng Việt", loading: "Đang tạo..." },
-            en: { sub: "QR Payment System", bank: "Bank", acc: "Account No.", amt: "Amount (Min 2,000đ)", btn: "Generate Now", resBank: "Bank", resAcc: "Account", resAmt: "Amount", resNote: "Reference", err: "Min 2,000đ", langBtn: "2. 🇺🇸 English", loading: "Creating..." }
+            vi: { sub: "Hệ thống tạo mã QR thanh toán", bank: "Ngân hàng", acc: "Số tài khoản", amt: "Số tiền", btn: "Tạo mã ngay", resBank: "Ngân hàng", resAcc: "Số tài khoản", resAmt: "Số tiền", resNote: "Nội dung", flexAmt: "Tùy chọn", accErr: "Vui lòng nhập số tài khoản", qrErr: "Không thể tạo mã QR, vui lòng kiểm tra lại thông tin", langBtn: "1. 🇻🇳 Tiếng Việt", loading: "Đang tạo..." },
+            en: { sub: "QR Payment System", bank: "Bank", acc: "Account No.", amt: "Amount", btn: "Generate Now", resBank: "Bank", resAcc: "Account", resAmt: "Amount", resNote: "Reference", flexAmt: "Flexible", accErr: "Please enter account number", qrErr: "Failed to generate QR, please check your details", langBtn: "2. 🇺🇸 English", loading: "Creating..." }
         };
 
         const select = document.getElementById('bank-select');
-        banks.forEach(b => select.add(new Option(b.n, b.c, b.c==='ICB', b.c==='ICB')));
+
+        function renderBankOptions(selectedCode = 'ICB') {
+            select.innerHTML = '';
+            banks.forEach(b => {
+                const label = b.full ? `${b.n} (${b.c}) - ${b.full}` : b.n;
+                select.add(new Option(label, b.c, b.c === selectedCode, b.c === selectedCode));
+            });
+        }
+
+        renderBankOptions('ICB');
+
+        fetch('https://api.vietqr.io/v2/banks')
+            .then(res => res.json())
+            .then(json => {
+                if (json && json.code === '00' && Array.isArray(json.data) && json.data.length > 0) {
+                    const current = select.value || 'ICB';
+                    banks = json.data.map(b => ({
+                        n: b.shortName || b.short_name || b.code,
+                        c: b.code,
+                        full: b.name
+                    }));
+                    renderBankOptions(banks.some(b => b.c === current) ? current : banks[0].c);
+                    updateResultInfo();
+                }
+            })
+            .catch(() => {});
 
         let isDark = false, lang = 'vi';
 
@@ -173,36 +198,51 @@
             document.getElementById('res-note-lbl').innerText = d.resNote;
         }
 
+        function getBankName(code) {
+            const found = banks.find(x => x.c === code);
+            return found ? found.n : code;
+        }
+
         function updateResultInfo() {
             if(!document.getElementById('result-content').classList.contains('hidden')) {
-                document.getElementById('out-bank').innerText = banks.find(x => x.c === select.value).n;
-                document.getElementById('out-acc').innerText = document.getElementById('account').value;
+                document.getElementById('out-bank').innerText = getBankName(select.value);
+                document.getElementById('out-acc').innerText = document.getElementById('account').value.trim();
             }
         }
 
         function generateQR() {
-            const raw = document.getElementById('amount').value.replace(/\./g, "");
-            const am = parseInt(raw), b = select.value, a = document.getElementById('account').value;
+            const raw = document.getElementById('amount').value.replace(/\D/g, "");
+            const am = raw ? parseInt(raw, 10) : 0;
+            const b = select.value, a = document.getElementById('account').value.trim();
             let n = document.getElementById('note').value.trim() || "chuyen tien";
-            if(!am || am < 2000) return alert(dict[lang].err);
+            if(!a) return alert(dict[lang].accErr);
 
             const btn = document.getElementById('btn-gen'), btnText = document.getElementById('btn-text');
             btnText.innerHTML = `<span class="loader"></span> <span>${dict[lang].loading}</span>`;
             btn.disabled = true;
 
+            const params = new URLSearchParams({ addInfo: n });
+            if (am > 0) params.set('amount', am);
+
             const img = document.getElementById('qr-img');
-            img.src = `https://img.vietqr.io/image/${b}-${a}-qr_only.png?amount=${am}&addInfo=${encodeURIComponent(n)}`;
+            img.src = `https://img.vietqr.io/image/${b}-${a}-qr_only.png?${params.toString()}`;
 
             img.onload = () => {
                 btnText.innerHTML = dict[lang].btn;
                 btn.disabled = false;
                 document.getElementById('empty-state').classList.add('hidden');
                 document.getElementById('result-content').classList.remove('hidden');
-                document.getElementById('out-bank').innerText = banks.find(x => x.c === b).n;
+                document.getElementById('out-bank').innerText = getBankName(b);
                 document.getElementById('out-acc').innerText = a;
-                document.getElementById('out-amt').innerText = am.toLocaleString('vi-VN') + " đ";
+                document.getElementById('out-amt').innerText = am > 0 ? am.toLocaleString('vi-VN') + " đ" : dict[lang].flexAmt;
                 document.getElementById('out-note').innerText = n;
                 if(window.innerWidth < 768) window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            };
+
+            img.onerror = () => {
+                btnText.innerHTML = dict[lang].btn;
+                btn.disabled = false;
+                alert(dict[lang].qrErr);
             };
         }
 
