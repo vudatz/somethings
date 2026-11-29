@@ -356,7 +356,7 @@
   </footer>
 
   <script>
-    const REPO = 'vudatz/CaptivePortalHotspot';
+    const REPO = 'vudatz/UHLApp';
     let latestApkUrl = `https://github.com/${REPO}/releases/latest`;
 
     function startDownload() {
@@ -388,7 +388,7 @@
 
         if (data.published_at) {
           const date = new Date(data.published_at).toLocaleDateString('vi-VN');
-          document.getElementById('meta-date').textContent = `🗓️ Cập nhật: ${date}`;
+          document.getElementById('meta-date').textContent = `🗓️ Cập nhật: ${datetime}`;
         }
       } catch (err) {
         document.getElementById('version-badge').textContent = 'Phiên bản chính thức cho Android';
