@@ -387,7 +387,13 @@
         }
 
         if (data.published_at) {
-          const date = new Date(data.published_at).toLocaleDateString('vi-VN');
+          const datetime = new Date(data.published_at).toLocaleString('vi-VN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+          });
           document.getElementById('meta-date').textContent = `🗓️ Cập nhật: ${datetime}`;
         }
       } catch (err) {
