@@ -110,6 +110,24 @@
       fill: currentColor;
     }
 
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn-download.ios {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-download.ios:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
     .meta-info {
       display: flex;
       flex-wrap: wrap;
@@ -271,10 +289,16 @@
       </p>
 
       <div class="download-box">
-        <button id="download-btn" type="button" class="btn-download" onclick="startDownload()">
-          <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
-          <span id="download-text">Tải xuống APK (Android)</span>
-        </button>
+        <div class="btn-row">
+          <button id="download-btn" type="button" class="btn-download" onclick="startDownload()">
+            <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+            <span id="download-text">Tải xuống APK (Android)</span>
+          </button>
+          <button id="download-ipa-btn" type="button" class="btn-download ios" onclick="startDownloadIpa()" style="display:none;">
+            <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+            <span id="download-ipa-text">Tải xuống IPA (iOS)</span>
+          </button>
+        </div>
         <div class="meta-info">
           <span id="meta-size">📦 Dung lượng: -- MB</span>
           <span id="meta-downloads">⬇️ Lượt tải: --</span>
@@ -347,6 +371,34 @@
         </div>
       </div>
     </section>
+
+    <!-- Hướng dẫn cài đặt iOS -->
+    <section class="card">
+      <h2 class="section-title">🍏 Hướng dẫn cài đặt trên iPhone (iOS)</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h4>Tải file IPA & Công cụ Sideload</h4>
+            <p>Nhấn nút <strong>Tải xuống (.IPA)</strong> ở phía trên về máy tính, đồng thời cài đặt phần mềm <strong>Sideloadly</strong> (hoặc AltStore) trên Windows / macOS.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h4>Ký & Cài đặt vào iPhone</h4>
+            <p>Cắm cáp iPhone vào máy tính, mở <strong>Sideloadly</strong>, kéo thả file <code>.ipa</code> vào, nhập Apple ID của bạn và bấm <strong>Start</strong> để cài.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h4>Tin cậy nhà phát triển</h4>
+            <p>Trên iPhone vào <strong>Cài đặt &rarr; Cài đặt chung &rarr; Quản lý VPN &amp; Thiết bị</strong>, chọn Apple ID của bạn và bấm <strong>Tin cậy (Trust)</strong> để mở app. <em>(Nếu dùng TrollStore thì cài trực tiếp trên iPhone không cần máy tính).</em></p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -358,9 +410,14 @@
   <script>
     const REPO = 'vudatz/UHLApp';
     let latestApkUrl = `https://github.com/${REPO}/releases/latest`;
+    let latestIpaUrl = `https://github.com/${REPO}/releases/latest`;
 
     function startDownload() {
       window.location.href = latestApkUrl;
+    }
+
+    function startDownloadIpa() {
+      window.location.href = latestIpaUrl;
     }
 
     async function loadLatestRelease() {
@@ -371,6 +428,7 @@
 
         const tag = data.tag_name || 'v1.3.4';
         const apkAsset = (data.assets || []).find(a => a.name.toLowerCase().endsWith('.apk'));
+        const ipaAsset = (data.assets || []).find(a => a.name.toLowerCase().endsWith('.ipa'));
 
         document.getElementById('version-badge').textContent = `Phiên bản mới nhất: ${tag}`;
         document.getElementById('changelog-ver').textContent = tag;
@@ -384,6 +442,13 @@
           const sizeMB = (apkAsset.size / (1024 * 1024)).toFixed(1);
           document.getElementById('meta-size').textContent = `📦 Dung lượng: ${sizeMB} MB`;
           document.getElementById('meta-downloads').textContent = `⬇️ Lượt tải: 9999+`;
+        }
+
+        if (ipaAsset) {
+          latestIpaUrl = ipaAsset.browser_download_url;
+          const ipaSizeMB = (ipaAsset.size / (1024 * 1024)).toFixed(1);
+          document.getElementById('download-ipa-text').textContent = `Tải xuống ${tag} (.IPA • ${ipaSizeMB} MB)`;
+          document.getElementById('download-ipa-btn').style.display = 'inline-flex';
         }
 
         if (data.published_at) {
