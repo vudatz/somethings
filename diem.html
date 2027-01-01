@@ -7,113 +7,611 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         :root {
-            --bg: #f8fafc; --card-bg: #ffffff; --primary: #2563eb;
-            --text: #1e293b; --text-dim: #64748b; --border: #e2e8f0;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --primary: #2563eb;
+            --primary-soft: #eff6ff;
+            --text: #0f172a;
+            --text-dim: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --success: #10b981;
         }
+        * { box-sizing: border-box; }
         body {
-            font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
-            margin: 0; display: flex; flex-direction: column; justify-content: center;
-            align-items: center; min-height: 100vh; padding: 20px;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px 16px;
         }
         .container {
-            width: 100%; max-width: 400px; background: var(--card-bg); border-radius: 20px;
-            padding: 35px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); border: 1px solid var(--border);
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 32px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+            border: 1px solid var(--border);
             position: relative;
         }
-        .btn-support { position: absolute; top: 25px; right: 25px; color: var(--text-dim); transition: 0.2s; }
+        .btn-support {
+            position: absolute;
+            top: 26px;
+            right: 26px;
+            color: var(--text-dim);
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
         .btn-support:hover { color: #1877f2; }
-        .header h1 { font-size: 22px; margin: 0 0 30px 0; font-weight: 700; text-align: center; letter-spacing: -0.5px; }
-        .form-group { margin-bottom: 20px; }
-        label { display: block; font-size: 13px; font-weight: 600; color: var(--text-dim); margin-bottom: 8px; }
-        input { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 15px; box-sizing: border-box; transition: 0.2s; }
-        input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
-        .btn-add { background: none; border: 1px dashed var(--border); color: var(--text-dim); width: 100%; padding: 8px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 500; margin-bottom: 20px; }
-        .btn-add:hover { border-color: var(--primary); color: var(--primary); }
-        .btn-main { background: var(--primary); color: white; border: none; width: 100%; padding: 14px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        .btn-main:hover { opacity: 0.9; }
-        #results { margin-top: 30px; display: none; border-top: 1px solid var(--border); padding-top: 20px; }
-        .summary { text-align: center; margin-bottom: 20px; }
-        .summary small { font-size: 11px; text-transform: uppercase; color: var(--text-dim); letter-spacing: 1px; }
-        .summary div { font-size: 28px; font-weight: 700; margin-top: 4px; }
+        .header h1 {
+            font-size: 24px;
+            margin: 0 0 6px 0;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .header p {
+            margin: 0 0 24px 0;
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+        .ratio-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .custom-ratio {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .custom-ratio.show { display: grid; }
+        .custom-ratio label {
+            font-size: 11px;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+        .custom-ratio input {
+            padding: 8px 6px;
+            font-size: 14px;
+            text-align: center;
+        }
+        .ratio-btn {
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text-dim);
+            border-radius: 10px;
+            padding: 10px 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+        .ratio-btn.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+        .ratio-note {
+            font-size: 12px;
+            color: var(--text-dim);
+            text-align: center;
+            margin: 0 0 20px 0;
+            min-height: 16px;
+        }
+        .ratio-note.eng { color: var(--primary); font-weight: 500; }
+        .form-group { margin-bottom: 18px; }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+        }
+        input {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 15px;
+            color: var(--text);
+            transition: 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .kt-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .kt-row input { flex: 1; }
+        .btn-del {
+            width: 42px;
+            height: 44px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text-dim);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .btn-del:hover { border-color: var(--danger); color: var(--danger); background: #fef2f2; }
+        .btn-add {
+            background: none;
+            border: 1px dashed var(--border);
+            color: var(--text-dim);
+            width: 100%;
+            padding: 9px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 2px;
+            transition: 0.2s;
+        }
+        .btn-add:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+        .btn-main {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-main:hover { opacity: 0.92; transform: translateY(-1px); }
+        .error-msg {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #fef2f2;
+            color: var(--danger);
+            font-size: 13px;
+            border: 1px solid #fecaca;
+        }
+        .result-panel {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .empty-state {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 14px;
+            padding: 36px 12px;
+        }
+        #results { display: none; }
+        .summary {
+            text-align: center;
+            margin-bottom: 18px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+        .summary small {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+        }
+        .summary div {
+            font-size: 36px;
+            font-weight: 700;
+            margin-top: 6px;
+            color: var(--text);
+        }
+        .warn-note {
+            margin-bottom: 14px;
+            font-size: 12px;
+            color: #b45309;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: none;
+        }
         table { width: 100%; border-collapse: collapse; }
-        th { text-align: left; font-size: 11px; color: var(--text-dim); padding-bottom: 10px; }
-        td { padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+        th {
+            text-align: left;
+            font-size: 11px;
+            color: var(--text-dim);
+            padding-bottom: 10px;
+            letter-spacing: 0.4px;
+        }
+        td {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        tbody tr:last-child td { border-bottom: none; }
         .needed { font-weight: 700; color: var(--primary); text-align: right; }
-        .footer { margin-top: 20px; font-size: 13px; color: var(--text-dim); }
+        .result-promo {
+            margin-top: 16px;
+            padding: 12px 14px;
+            background: var(--primary-soft);
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12.5px;
+            color: #1e3a8a;
+        }
+        .result-promo a {
+            background: var(--primary);
+            color: #fff;
+            text-decoration: none;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            white-space: nowrap;
+            font-size: 12px;
+        }
+        .app-promo {
+            width: 100%;
+            max-width: 440px;
+            margin-top: 16px;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #fff;
+            border-radius: 18px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.2);
+        }
+        .app-promo h3 { margin: 0 0 4px 0; font-size: 15px; font-weight: 700; }
+        .app-promo p { margin: 0; font-size: 12px; opacity: 0.9; line-height: 1.45; }
+        .app-promo a {
+            background: #fff;
+            color: #1e3a8a;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 12.5px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .footer { margin-top: 18px; font-size: 13px; color: var(--text-dim); }
         .footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
-        /* Popup CSS */
-        .p-ov { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 1000; }
-        .p-con { position: relative; max-width: 90%; }
-        .p-con img { width: 100%; max-width: 320px; border-radius: 15px; cursor: pointer; display: block; }
-        .p-cls { position: absolute; top: -10px; right: -10px; background: #fff; width: 25px; height: 25px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 14px; font-weight: bold; border: 1px solid #ddd; }
+
+        /* Desktop layout */
+        @media (min-width: 820px) {
+            .container {
+                max-width: 880px;
+                padding: 40px 44px;
+            }
+            .app-promo {
+                max-width: 880px;
+                padding: 20px 28px;
+            }
+            .header { margin-bottom: 8px; }
+            .header h1 { font-size: 28px; }
+            .layout {
+                grid-template-columns: 1fr 1.05fr;
+                gap: 36px;
+            }
+            .result-panel {
+                min-height: 100%;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 <body>
 
-<div class="p-ov" id="pop">
-    <div class="p-con">
-        <div class="p-cls" onclick="document.getElementById('pop').style.display='none'">×</div>
-        <a href="http://s.shopee.vn/30hYr7L6Jc" target="_blank"><img src="https://s6.imgcdn.dev/YzTWRB.png" alt="QC"></a>
+<div class="container">
+    <a href="https://facebook.com/vudatz" target="_blank" class="btn-support" aria-label="Hỗ trợ Facebook">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    </a>
+
+    <div class="header">
+        <h1>Hệ thống tính điểm</h1>
+        <p>Tính điểm tổng kết &amp; mục tiêu điểm thi kết thúc học phần</p>
+    </div>
+
+    <div class="layout">
+        <div class="input-panel">
+            <div class="ratio-group">
+                <button type="button" class="ratio-btn active" id="ratio-30" onclick="setRatio(0.1, 0.3, 0.6)">10 / 30 / 60</button>
+                <button type="button" class="ratio-btn" id="ratio-40" onclick="setRatio(0.1, 0.4, 0.5)">10 / 40 / 50</button>
+                <button type="button" class="ratio-btn" id="ratio-custom" onclick="enableCustomRatio()">Tùy chọn</button>
+            </div>
+            <div class="custom-ratio" id="custom-ratio-box">
+                <div>
+                    <label for="w-cc">CC (%)</label>
+                    <input type="number" id="w-cc" value="10" min="0" max="100" step="1" oninput="applyCustomRatio()">
+                </div>
+                <div>
+                    <label for="w-kt">ĐK (%)</label>
+                    <input type="number" id="w-kt" value="30" min="0" max="100" step="1" oninput="applyCustomRatio()">
+                </div>
+                <div>
+                    <label for="w-thi">Thi (%)</label>
+                    <input type="number" id="w-thi" value="60" min="0" max="100" step="1" oninput="applyCustomRatio()">
+                </div>
+            </div>
+            <p class="ratio-note" id="ratio-note">Áp dụng cho các học phần thông thường</p>
+
+            <div class="form-group">
+                <label id="lbl-cc" for="cc">Chuyên cần (10%)</label>
+                <input type="number" id="cc" placeholder="0.0" min="0" max="10" step="0.1">
+            </div>
+            <div class="form-group">
+                <label id="lbl-kt">Điều kiện (30%)</label>
+                <div id="kt-list">
+                    <div class="kt-row">
+                        <input type="number" class="kt-in" placeholder="Điểm ĐK 1" min="0" max="10" step="0.1">
+                    </div>
+                </div>
+                <button type="button" class="btn-add" onclick="addCol()">+ Thêm điểm</button>
+            </div>
+            <div class="form-group">
+                <label id="lbl-thi" for="thi">Thi kết thúc (60%)</label>
+                <input type="number" id="thi" placeholder="Để trống nếu tính mục tiêu" min="0" max="10" step="0.1">
+            </div>
+
+            <button type="button" class="btn-main" onclick="run()">PHÂN TÍCH</button>
+            <div class="error-msg" id="error-msg"></div>
+        </div>
+
+        <div class="result-panel">
+            <div class="empty-state" id="empty-state">
+                Nhập điểm và bấm <strong>PHÂN TÍCH</strong> để xem kết quả và bảng mục tiêu điểm thi.
+            </div>
+            <div id="results">
+                <div class="summary" id="sum-area"></div>
+                <div class="warn-note" id="warn-note"></div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>XẾP LOẠI (HỆ 4)</th>
+                            <th>MỐC 10</th>
+                            <th style="text-align: right;">THI CẦN ĐẠT</th>
+                        </tr>
+                    </thead>
+                    <tbody id="target-body"></tbody>
+                </table>
+                <div class="result-promo">
+                    <span>Lười nhập điểm tay? Xem điểm &amp; lịch thi tự động trên <strong>UHL Student</strong>.</span>
+                    <a href="https://vudatz.id.vn" target="_blank">Trải nghiệm ngay</a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
-<div class="container">
-    <a href="https://facebook.com/vudatz" target="_blank" class="btn-support">
-        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-    </a>
-    <div class="header"><h1>Hệ thống tính điểm</h1></div>
-    <div class="form-group"><label>Chuyên cần (10%)</label><input type="number" id="cc" placeholder="0.0" step="0.1"></div>
-    <div class="form-group">
-        <label>Điều kiện (30%)</label>
-        <div id="kt-list"><input type="number" class="kt-in" placeholder="Điểm ĐK 1" step="0.1" style="margin-bottom: 8px;"></div>
-        <button class="btn-add" onclick="addCol()">+ Thêm điểm</button>
+<div class="app-promo">
+    <div>
+        <h3>📲 UHL Student App (Beta)</h3>
+        <p>Xem lịch học, lịch thi, điểm và GPA một cách thuận tiện hơn. Miễn phí cho Android &amp; iOS.</p>
     </div>
-    <div class="form-group"><label>Thi kết thúc (60%)</label><input type="number" id="thi" placeholder="Để trống nếu tính mục tiêu" step="0.1"></div>
-    <button class="btn-main" onclick="run()">PHÂN TÍCH</button>
-    <div id="results">
-        <div class="summary" id="sum-area"></div>
-        <table>
-            <thead><tr><th>XẾP LOẠI (HỆ 4)</th><th>MỐC 10</th><th style="text-align: right;">THI CẦN ĐẠT</th></tr></thead>
-            <tbody id="target-body"></tbody>
-        </table>
-    </div>
+    <a href="https://vudatz.id.vn" target="_blank">Trải nghiệm ngay</a>
 </div>
+
 <div class="footer">made with ❤️ by <a href="https://facebook.com/vudatz" target="_blank">vudatz</a></div>
 
 <script>
-    window.onload = () => setTimeout(() => document.getElementById('pop').style.display='flex', 1000);
-    function addCol() {
-        const input = document.createElement('input');
-        input.type = 'number'; input.className = 'kt-in'; input.placeholder = 'Điểm tiếp theo';
-        input.style.marginBottom = '8px'; document.getElementById('kt-list').appendChild(input);
+    let wCC = 0.1;
+    let wKT = 0.3;
+    let wThi = 0.6;
+    let isCustomMode = false;
+
+    function updateWeightLabels() {
+        document.getElementById('lbl-cc').textContent = `Chuyên cần (${Math.round(wCC * 100)}%)`;
+        document.getElementById('lbl-kt').textContent = `Điều kiện (${Math.round(wKT * 100)}%)`;
+        document.getElementById('lbl-thi').textContent = `Thi kết thúc (${Math.round(wThi * 100)}%)`;
     }
+
+    function setRatio(ccWeight, ktWeight, thiWeight) {
+        isCustomMode = false;
+        wCC = ccWeight;
+        wKT = ktWeight;
+        wThi = thiWeight;
+
+        const isEnglish = ktWeight === 0.4;
+        document.getElementById('ratio-30').classList.toggle('active', !isEnglish);
+        document.getElementById('ratio-40').classList.toggle('active', isEnglish);
+        document.getElementById('ratio-custom').classList.remove('active');
+        document.getElementById('custom-ratio-box').classList.remove('show');
+
+        const note = document.getElementById('ratio-note');
+        note.textContent = isEnglish
+            ? 'Lưu ý: Tỉ trọng 10/40/50 dành cho môn Tiếng Anh'
+            : 'Áp dụng cho các học phần thông thường';
+        note.classList.toggle('eng', isEnglish);
+
+        updateWeightLabels();
+
+        if (document.getElementById('results').style.display === 'block') {
+            run();
+        }
+    }
+
+    function enableCustomRatio() {
+        isCustomMode = true;
+        document.getElementById('ratio-30').classList.remove('active');
+        document.getElementById('ratio-40').classList.remove('active');
+        document.getElementById('ratio-custom').classList.add('active');
+        document.getElementById('custom-ratio-box').classList.add('show');
+
+        const note = document.getElementById('ratio-note');
+        note.textContent = 'Nhập trọng số tùy chọn (tổng bằng 100%)';
+        note.classList.add('eng');
+        applyCustomRatio();
+    }
+
+    function applyCustomRatio() {
+        if (!isCustomMode) return;
+        const cc = Number(document.getElementById('w-cc').value);
+        const kt = Number(document.getElementById('w-kt').value);
+        const thi = Number(document.getElementById('w-thi').value);
+        if (!Number.isFinite(cc) || !Number.isFinite(kt) || !Number.isFinite(thi)) return;
+        wCC = cc / 100;
+        wKT = kt / 100;
+        wThi = thi / 100;
+        updateWeightLabels();
+    }
+
+    function addCol() {
+        const list = document.getElementById('kt-list');
+        const index = list.children.length + 1;
+        const row = document.createElement('div');
+        row.className = 'kt-row';
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.className = 'kt-in';
+        input.placeholder = `Điểm ĐK ${index}`;
+        input.min = '0';
+        input.max = '10';
+        input.step = '0.1';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-del';
+        delBtn.title = 'Xóa điểm này';
+        delBtn.textContent = '×';
+        delBtn.onclick = () => {
+            row.remove();
+            refreshPlaceholders();
+        };
+
+        row.appendChild(input);
+        row.appendChild(delBtn);
+        list.appendChild(row);
+    }
+
+    function refreshPlaceholders() {
+        const inputs = document.querySelectorAll('#kt-list .kt-in');
+        inputs.forEach((inp, idx) => {
+            inp.placeholder = `Điểm ĐK ${idx + 1}`;
+        });
+    }
+
+    function parseScore(raw, label) {
+        const trimmed = raw.trim();
+        if (trimmed === '') return { empty: true, value: 0 };
+        const num = Number(trimmed);
+        if (!Number.isFinite(num) || num < 0 || num > 10) {
+            return { error: `${label} phải nằm trong khoảng từ 0 đến 10.` };
+        }
+        return { empty: false, value: num };
+    }
+
     function run() {
-        const cc = parseFloat(document.getElementById('cc').value) || 0;
-        const thiInput = document.getElementById('thi').value;
-        const inps = document.getElementsByClassName('kt-in');
-        let sKT = 0, cKT = 0;
-        for (let i of inps) { if (i.value !== "") { sKT += parseFloat(i.value); cKT++; } }
-        const avgKT = cKT > 0 ? sKT / cKT : 0;
-        const componentScore = (cc * 0.1) + (avgKT * 0.3);
+        const errBox = document.getElementById('error-msg');
+        const warnBox = document.getElementById('warn-note');
+        errBox.style.display = 'none';
+        warnBox.style.display = 'none';
+
+        if (isCustomMode) {
+            const totalPct = Math.round((wCC + wKT + wThi) * 100);
+            if (wCC < 0 || wKT < 0 || wThi <= 0 || totalPct !== 100) {
+                errBox.textContent = 'Trọng số phải hợp lệ, tổng bằng 100% và phần Thi phải lớn hơn 0%.';
+                errBox.style.display = 'block';
+                return;
+            }
+        }
+
+        const ccParsed = parseScore(document.getElementById('cc').value, 'Điểm chuyên cần');
+        if (ccParsed.error) {
+            errBox.textContent = ccParsed.error;
+            errBox.style.display = 'block';
+            return;
+        }
+
+        const thiParsed = parseScore(document.getElementById('thi').value, 'Điểm thi kết thúc');
+        if (thiParsed.error) {
+            errBox.textContent = thiParsed.error;
+            errBox.style.display = 'block';
+            return;
+        }
+
+        const ktInputs = document.getElementsByClassName('kt-in');
+        let sumKT = 0;
+        let countKT = 0;
+        for (let i = 0; i < ktInputs.length; i++) {
+            const parsed = parseScore(ktInputs[i].value, `Điểm ĐK ${i + 1}`);
+            if (parsed.error) {
+                errBox.textContent = parsed.error;
+                errBox.style.display = 'block';
+                return;
+            }
+            if (!parsed.empty) {
+                sumKT += parsed.value;
+                countKT++;
+            }
+        }
+
+        const avgKT = countKT > 0 ? sumKT / countKT : 0;
+        const componentScore = (ccParsed.value * wCC) + (avgKT * wKT);
+        const componentPct = Math.round((wCC + wKT) * 100);
+
+        document.getElementById('empty-state').style.display = 'none';
         document.getElementById('results').style.display = 'block';
         const sumArea = document.getElementById('sum-area');
-        if (thiInput !== "") {
-            const final = componentScore + (parseFloat(thiInput) * 0.6);
-            sumArea.innerHTML = `<small>Kết quả tổng kết</small><div>${final.toFixed(2)}</div>`;
+        if (!thiParsed.empty) {
+            const finalScore = componentScore + (thiParsed.value * wThi);
+            sumArea.innerHTML = `<small>Kết quả tổng kết</small><div>${finalScore.toFixed(2)}</div>`;
+            if (thiParsed.value < 4.0) {
+                warnBox.textContent = 'Lưu ý: Điểm thi kết thúc dưới 4.0 có thể bị tính điểm liệt tùy quy chế học phần.';
+                warnBox.style.display = 'block';
+            }
         } else {
-            sumArea.innerHTML = `<small>Thành phần hiện có (40%)</small><div>${componentScore.toFixed(2)}</div>`;
+            sumArea.innerHTML = `<small>Thành phần hiện có (${componentPct}%)</small><div>${componentScore.toFixed(2)}</div>`;
         }
-        const mốc = [
-            { label: "Xuất sắc (3.6)", val: 9.0 }, { label: "Giỏi (3.2)", val: 8.0 },
-            { label: "Khá (2.5)", val: 6.25 }, { label: "Trung bình (2.0)", val: 5.0 },
-            { label: "Qua môn (Min)", val: 4.0 }
+
+        const milestones = [
+            { label: 'Xuất sắc (3.6)', val: 9.0 },
+            { label: 'Giỏi (3.2)', val: 8.0 },
+            { label: 'Khá (2.5)', val: 6.25 },
+            { label: 'Trung bình (2.0)', val: 5.0 },
+            { label: 'Qua môn (Min)', val: 4.0 }
         ];
+
         let html = '';
-        mốc.forEach(m => {
-            const rawNeeded = (m.val - componentScore) / 0.6;
-            let display = rawNeeded <= 0 ? "<span style='color:#10b981; font-weight:600'>ĐÃ ĐẠT</span>" : 
-                          (rawNeeded > 10 ? "<span style='color:#94a3b8; font-style:italic'>KHÔNG THỂ</span>" : 
-                          `<span class='needed'>${rawNeeded.toFixed(2)}</span>`);
+        milestones.forEach(m => {
+            const rawNeeded = (m.val - componentScore) / wThi;
+            let display;
+            if (rawNeeded <= 0) {
+                display = "<span style='color:#10b981; font-weight:600'>ĐÃ ĐẠT</span>";
+            } else if (rawNeeded > 10) {
+                display = "<span style='color:#94a3b8; font-style:italic'>KHÔNG THỂ</span>";
+            } else {
+                display = `<span class='needed'>${rawNeeded.toFixed(2)}</span>`;
+            }
             html += `<tr><td>${m.label}</td><td>${m.val}</td><td style="text-align:right">${display}</td></tr>`;
         });
         document.getElementById('target-body').innerHTML = html;
@@ -121,4 +619,3 @@
 </script>
 </body>
 </html>
-
